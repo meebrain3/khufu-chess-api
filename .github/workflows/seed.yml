@@ -1,0 +1,30 @@
+name: Apply seed archive
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for seed archive
+        id: check
+        run: |
+          if [ -f seed.tar.gz ]; then echo "found=yes" >> "$GITHUB_OUTPUT"; else echo "found=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Apply and commit
+        if: steps.check.outputs.found == 'yes'
+        run: |
+          tar xf seed.tar.gz
+          rm -f seed.tar.gz
+          mkdir -p src/chess
+          for f in types board engine ai; do
+            curl -fsSL "https://raw.githubusercontent.com/meebrain3/khufu-chess/main/src/game/$f.ts" -o "src/chess/$f.ts"
+          done
+          git config user.name ZazoBrain
+          git config user.email meebrain3@gmail.com
+          git add -A
+          git commit -m "Seed backend: Worker, Durable Object room, Neon per-player schema"
+          git push
