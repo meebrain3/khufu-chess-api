@@ -10,6 +10,7 @@ import {
   publicView,
   resign,
   respondToDraw,
+  resetRoom,
   roomFromJson,
   sideOf,
 } from './roomLogic';
@@ -137,6 +138,8 @@ export class MatchRoom extends DurableObject<Env> {
         return offerDraw(room, sub);
       case 'draw-answer':
         return respondToDraw(room, sub, Boolean(payload.accept));
+      case 'rematch':
+        return resetRoom(room, sub);
       default:
         return { ok: false, error: 'نوع رسالة غير معروف', room };
     }
