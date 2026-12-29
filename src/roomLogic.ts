@@ -198,6 +198,23 @@ export function respondToDraw(room: RoomState, sub: string, accept: boolean): Mo
   };
 }
 
+/** جولة جديدة في نفس الغرفة: تصفير الرقعة والنقلات والنتيجة. */
+export function resetRoom(room: RoomState, sub: string): MoveOutcome {
+  const color = sideOf(room, sub);
+  if (!color) return { ok: false, error: 'مش لاعب في المباراة دي', room };
+  if (room.status !== 'finished') return { ok: false, error: 'المباراة لسه شغالة', room };
+  return {
+    ok: true,
+    room: {
+      ...room,
+      moves: [],
+      status: room.black ? 'playing' : 'waiting',
+      result: null,
+      drawOfferBy: null,
+    },
+  };
+}
+
 export function roomFromJson(json: unknown): RoomState | null {
   if (!json || typeof json !== 'object') return null;
   const value = json as RoomState;
