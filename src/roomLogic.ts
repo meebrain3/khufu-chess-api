@@ -108,7 +108,9 @@ export function applyClientMove(
   const color = sideOf(room, sub);
   if (!color) return { ok: false, error: 'مش لاعب في المباراة دي', room };
   if (room.status === 'finished') return { ok: false, error: 'المباراة خلصت', room };
-  if (!room.white || !room.black) return { ok: false, error: 'مستنيين الخصم', room };
+  // الغرفة المستنية: الأبيض (اللي فتحها) يبدأ يلعب وهو مستني، والأسود يستنى.
+  if (!room.white) return { ok: false, error: 'مستنيين الخصم', room };
+  if (!room.black && color === 'b') return { ok: false, error: 'مستنيين الخصم', room };
 
   const state = replay(room);
   if (state.position.turn !== color) return { ok: false, error: 'مش دورك', room };
