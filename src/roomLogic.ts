@@ -1,4 +1,4 @@
-import { findLegalMove, parseFEN } from './chess/board';
+import { findLegalMove, parseFEN, toFEN } from './chess/board';
 import { GameState, applyMove, gameStatus, newGame, toSAN } from './chess/engine';
 import { Color, Move, PieceType, START_FEN } from './chess/types';
 
@@ -65,11 +65,11 @@ export function publicView(room: RoomState) {
   return {
     code: room.code,
     matchId: room.matchId,
-    fen: state.position.turn === 'w' || room.moves.length === 0
-      ? fenOf(state)
-      : fenOf(state),
+    fen: toFEN(state.position),
     turn: state.position.turn,
     movesSan: room.moves.map((m) => m.san),
+    // إحداثيات النقلات — محتاجة عشان الطرف التاني يفك الرسالة من نقلات الغرفة.
+    moves: room.moves.map((m) => ({ from: m.from, to: m.to, promotion: m.promotion ?? null })),
     white: room.white,
     black: room.black,
     status: room.status,
@@ -77,12 +77,6 @@ export function publicView(room: RoomState) {
     drawOfferBy: room.drawOfferBy,
     lastMove: last ? { from: last.from, to: last.to } : null,
   };
-}
-
-function fenOf(state: GameState): string {
-  // Local import keeps the view helper free of extra parameters.
-  const { toFEN } = require('./chess/board');
-  return toFEN(state.position);
 }
 
 export interface MoveOutcome {
