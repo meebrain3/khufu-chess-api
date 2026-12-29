@@ -87,6 +87,27 @@ export class MatchRoom extends DurableObject<Env> {
       return;
     }
 
+    // قناة الرسائل المشفّرة: السيرفر ناقل أعمى — بيوصّل الحمولة زي ما هي
+    // للخصم ومش بيفكها ولا بيخزّنها. المفتاح عند اللاعبين بس.
+    if (payload?.type === 'chat') {
+      const data = typeof payload.data === 'string' ? payload.data : '';
+      if (!data || data.length > 16384) {
+        ws.send(JSON.stringify({ type: 'error', message: 'رسالة مشفّرة غير صالحة' }));
+        return;
+      }
+      const out = JSON.stringify({ type: 'chat', from: meta.sub, data });
+      for (const socket of this.ctx.getWebSockets()) {
+        const other = (socket.deserializeAttachment() ?? null) as SocketMeta | null;
+        if (!other || other.sub === meta.sub) continue;
+        try {
+          socket.send(out);
+        } catch {
+          // socket already closed
+        }
+      }
+      return;
+    }
+
     const result = this.handle(meta.sub, payload);
     if (!result.ok) {
       ws.send(JSON.stringify({ type: 'error', message: result.error ?? 'مشكلة', clientMoveId: payload?.clientMoveId }));
