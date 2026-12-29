@@ -113,6 +113,7 @@ export class MatchRoom extends DurableObject<Env> {
       ws.send(JSON.stringify({ type: 'error', message: result.error ?? 'مشكلة', clientMoveId: payload?.clientMoveId }));
       return;
     }
+    this.room = result.room;
     await this.persist();
     this.broadcast();
   }
